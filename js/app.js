@@ -78,7 +78,8 @@
     const img = el('img'); img.src = `assets/covers/${b.id}.svg`; img.alt = b.title + ' — cover'; img.loading = 'lazy';
     const tag = el('div', 'tag'); tag.append(el('span', '', `${b.type} · ${b.pages} pages`), el('b', '', b.price ? '₹' + b.price : 'FREE'));
     const row = el('div', 'row');
-    const read = el('a', 'btn ghost', b.price ? 'Preview' : 'Read free'); read.href = `assets/previews/${b.id}.pdf`; read.target = '_blank'; read.rel = 'noopener';
+    const read = el('button', 'btn ghost', b.price ? 'Preview' : 'Read free'); read.type = 'button'; read.dataset.read = b.id;
+    img.dataset.read = b.id;
     row.append(read);
     if (b.price) { const buy = el('button', 'btn', 'Buy PDF'); buy.type = 'button'; buy.dataset.buy = b.id; row.append(buy); }
     card.append(img, el('h3', '', b.title), el('p', '', b.desc), tag, row);
@@ -93,7 +94,8 @@
       btn.type = 'button'; btn.append(img);
       btn.style.zIndex = 10 - Math.abs(d);
       btn.style.transform = `perspective(900px) rotateY(${-d * 7}deg) scale(${1 - Math.abs(d) * .09})`;
-      btn.addEventListener('click', () => { $('[data-f=all]').click(); $('#book-' + b.id).scrollIntoView({ block: 'center' }); });
+      btn.dataset.read = b.id;
+      btn.setAttribute('aria-label', 'Preview ' + b.title);
       $('#flow').append(btn);
     });
   }
@@ -110,9 +112,50 @@
     $$('.book').forEach(c => { c.hidden = btn.dataset.f !== 'all' && c.dataset.type !== btn.dataset.f; });
   }));
 
+  // On-site book reader
+  const reader = $('#reader'), pageImg = $('#readImg');
+  let book, page, total;
+  const src = n => `assets/pages/${book.id}/${n}.jpg`;
+  function show(n) {
+    page = Math.min(Math.max(n, 1), total);
+    pageImg.src = src(page);
+    pageImg.alt = `${book.title} — page ${page}`;
+    $('#pgNo').textContent = `${page} / ${total}`;
+    $('#prevPg').disabled = page === 1;
+    $('#nextPg').disabled = page === total;
+    $('#readNote').textContent = book.price && page === total ? `Preview ends here. The full book has ${book.pages} pages.` : '';
+    if (page < total) new Image().src = src(page + 1);
+  }
+  function openBook(id) {
+    book = catalog.books.find(b => b.id === id);
+    total = book.price ? 4 : book.pages;
+    $('#readTitle').textContent = book.title;
+    const actions = $('#readActions');
+    actions.textContent = '';
+    if (book.price) {
+      const buy = el('button', 'btn', `Buy full PDF · ₹${book.price}`); buy.type = 'button'; buy.dataset.buy = book.id;
+      actions.append(buy);
+    } else {
+      const dl = el('a', 'btn', 'Download free PDF'); dl.href = `assets/previews/${book.id}.pdf`; dl.download = '';
+      actions.append(dl);
+    }
+    show(1);
+    reader.showModal();
+  }
+  $('#prevPg').addEventListener('click', () => show(page - 1));
+  $('#nextPg').addEventListener('click', () => show(page + 1));
+  $('[data-close]', reader).addEventListener('click', () => reader.close());
+  reader.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(page - 1); if (e.key === 'ArrowRight') show(page + 1); });
+  let startX = null;
+  pageImg.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
+  pageImg.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - startX; if (Math.abs(dx) > 40) show(page + (dx < 0 ? 1 : -1)); });
+
   document.addEventListener('click', e => {
+    const readId = e.target.closest('[data-read]')?.dataset.read;
+    if (readId && catalog) return openBook(readId);
     const id = e.target.closest('[data-buy]')?.dataset.buy;
     if (!id || !catalog) return;
+    if (reader.open) reader.close();
     const item = id === 'course' ? catalog.course : catalog.books.find(b => b.id === id);
     order = { item: item.id, title: item.title, amount: item.price, order: 'BSM' + Date.now().toString(36).toUpperCase() };
     $('#payItem').textContent = item.title;

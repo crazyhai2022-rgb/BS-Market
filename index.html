@@ -118,6 +118,14 @@
  </div>
  <p class="status" id="payStatus" role="status"></p>
 </dialog>
+<dialog id="reader" aria-labelledby="readTitle">
+ <button class="x" data-close aria-label="Close">×</button>
+ <h3 id="readTitle"></h3>
+ <div class="stage"><img id="readImg" alt=""></div>
+ <div class="turn"><button type="button" class="btn ghost" id="prevPg">← Back</button><span id="pgNo" aria-live="polite"></span><button type="button" class="btn ghost" id="nextPg">Next →</button></div>
+ <p class="small center" id="readNote"></p>
+ <div class="row" id="readActions"></div>
+</dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <script src="js/app.js" defer></script>
 </body>

@@ -118,6 +118,14 @@ dialog::backdrop{background:rgba(2,5,14,.78);backdrop-filter:blur(4px)}
 #qr img,#qr canvas{width:220px;height:220px}
 .upi code{background:var(--glass);padding:4px 8px;border-radius:6px}
 .copybtn{font:inherit;font-size:.8rem;cursor:pointer;border:1px solid var(--line);background:none;color:#fff;border-radius:6px;padding:3px 10px}
+#reader{width:min(480px,100% - 16px);max-height:96vh;padding:18px}
+#reader h3{padding-right:34px;margin-bottom:12px}
+.stage{display:flex;justify-content:center}
+.stage img{width:auto;max-width:100%;max-height:62vh;aspect-ratio:600/850;border-radius:8px;background:#fffaf0;touch-action:pan-y}
+.turn{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px}
+.turn .btn{padding:8px 16px;font-size:.85rem}.btn:disabled{opacity:.35;cursor:default;transform:none}
+#readNote:empty{display:none}#readNote{margin-top:8px}
+.book img{cursor:pointer}
 .small{font-size:.83rem;color:var(--mute)}.center{text-align:center}
 .doc{min-height:60vh}.doc h1{font-size:2.3rem;margin-bottom:22px}.doc h2{font-size:1.2rem;margin:26px 0 6px}.doc p{color:var(--mute);margin-bottom:12px}.doc .btn{color:#fff}
 footer{border-top:1px solid var(--line);padding:52px 0 26px;background:#040814}
